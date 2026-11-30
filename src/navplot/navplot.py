@@ -58,40 +58,43 @@ LEVELS_RE = re.compile(r"F\)(.+?) G\)(.+)")
 def parse_soup(soup):
     notam_dict = {}
     for notam in soup.findAll("table", class_="notamTable"):
-        id = notam.parent.parent.td.string
+        try:
+            id = notam.parent.parent.td.string
 
-        # Get Q-Line
-        qline = notam.find(text=QGroupRe)
-        n_dict = {"qline": QGroupRe.match(qline.string).groupdict()}
+            # Get Q-Line
+            qline = notam.find(text=QGroupRe)
+            n_dict = {"qline": QGroupRe.match(qline.string).groupdict()}
 
-        # Get "From" time
-        from_element = notam.find(text=FROM_RE)
-        from_str = FROM_RE.search(from_element.string).group(1)
-        n_dict["from"] = datetime.datetime.strptime(from_str, "%y%m%d%H%M")
+            # Get "From" time
+            from_element = notam.find(text=FROM_RE)
+            from_str = FROM_RE.search(from_element.string).group(1)
+            n_dict["from"] = datetime.datetime.strptime(from_str, "%y%m%d%H%M")
 
-        # Get "To" time
-        to_element = notam.find(text=TO_RE)
-        to_str = TO_RE.search(to_element.string).group(1)
-        if to_str != "PERM":
-            n_dict["to"] = datetime.datetime.strptime(to_str, "%y%m%d%H%M")
+            # Get "To" time
+            to_element = notam.find(text=TO_RE)
+            to_str = TO_RE.search(to_element.string).group(1)
+            if to_str != "PERM":
+                n_dict["to"] = datetime.datetime.strptime(to_str, "%y%m%d%H%M")
 
-        # Get schedule
-        schedule_element = notam.find(text=SCHEDULE_RE)
-        if schedule_element:
-            n_dict["schedule"] = SCHEDULE_RE.match(schedule_element.string).group(1)
+            # Get schedule
+            schedule_element = notam.find(text=SCHEDULE_RE)
+            if schedule_element:
+                n_dict["schedule"] = SCHEDULE_RE.match(schedule_element.string).group(1)
 
-        # Get levels
-        levels_element = notam.find(text=LEVELS_RE)
-        if levels_element:
-            levels = LEVELS_RE.match(levels_element.string)
-            n_dict["lower"] = levels.group(1)
-            n_dict["upper"] = levels.group(2)
+            # Get levels
+            levels_element = notam.find(text=LEVELS_RE)
+            if levels_element:
+                levels = LEVELS_RE.match(levels_element.string)
+                n_dict["lower"] = levels.group(1)
+                n_dict["upper"] = levels.group(2)
 
-        # Get description text
-        description_element = notam.find(text=DESCRIPTION_RE)
-        n_dict["text"] = description_element.string[2:]
+            # Get description texts
+            description_element = notam.find(text=DESCRIPTION_RE)
+            n_dict["text"] = description_element.string[2:]
 
-        notam_dict[id] = n_dict
+            notam_dict[id] = n_dict
+        except:
+            print(f"WARNING: Error parsing {notam=}")
 
     return list(notam_dict.values())
 
