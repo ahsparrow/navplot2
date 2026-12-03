@@ -23,7 +23,7 @@
 
   "secrets": {
     "required": [
-      "NATS_USER", "NATS_PASSWORD", "DISCORD_WEB_HOOK"
+      "NATS_USER", "NATS_PASSWORD", "DISCORD_WEB_HOOK", "CF_API_TOKEN"
     ]
   }
 }

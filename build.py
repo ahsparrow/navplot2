@@ -18,6 +18,8 @@
 import argparse
 import datetime
 import os
+import smtplib
+from email.message import EmailMessage
 
 from dotenv import load_dotenv
 
@@ -69,6 +71,18 @@ def build(user, password):
     )
 
 
+def send_email(subject, content):
+    msg = EmailMessage()
+    msg["From"] = "Build script <build@asselect.uk>"
+    msg["To"] = "asselect@freeflight.org.uk"
+    msg["Subject"] = subject
+    msg.set_content(content)
+
+    with smtplib.SMTP_SSL("smtp.mx.cloudflare.net", 465) as smtp:
+        smtp.login("api_token", os.environ.get("CF_API_TOKEN", ""))
+        smtp.send_message(msg)
+
+
 if __name__ == "__main__":
     try:
         load_dotenv()
@@ -90,10 +104,11 @@ if __name__ == "__main__":
         args = parser.parse_args()
 
         build(args.user, args.password)
+        send_email("Build complete", "No problems")
     except Exception:
         import requests
         import traceback
 
         # Send failure message to Discord
         tb = traceback.format_exc()
-        requests.post(os.environ.get("DISCORD_WEB_HOOK"), json={"content": tb})
+        requests.post(os.environ.get("DISCORD_WEB_HOOK", ""), json={"content": tb})
