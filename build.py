@@ -104,11 +104,9 @@ if __name__ == "__main__":
         args = parser.parse_args()
 
         build(args.user, args.password)
-        send_email("Build complete", "No problems")
     except Exception:
-        import requests
         import traceback
 
         # Send failure message to Discord
         tb = traceback.format_exc()
-        requests.post(os.environ.get("DISCORD_WEB_HOOK", ""), json={"content": tb})
+        send_email("Navplot build fail", tb)
