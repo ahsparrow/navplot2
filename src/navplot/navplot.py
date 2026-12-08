@@ -164,7 +164,7 @@ def make_briefing(filename, notams, hdr, date, map_extent, debug=False):
     notams = [n for n in notams if date_filter(n, date)]
 
     # Get map data
-    source = files(navplot).joinpath("data/yaixm.geojson")
+    source = files(navplot).joinpath("data/airspace.geojson")
     with as_file(source) as path:
         with path.open() as f:
             airspace_json = json.load(f)
